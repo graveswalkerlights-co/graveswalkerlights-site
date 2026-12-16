@@ -176,7 +176,7 @@ footer a:hover{color:var(--amber)}
 
 <header class="top">
   <a class="mark" href="#"><img src="img/icon-mark.svg" alt="" width="40" height="40"><span>GravesWalker<wbr>Lights &amp; Co.</span></a>
-  <nav><a href="#story">About</a><a href="#gallery">Gallery</a><a href="#order">Order</a></nav>
+  <nav><a href="#story">About</a><a href="#gallery">Gallery</a><a href="#order" id="nav-order">Next season</a></nav>
 </header>
 
 <div class="hero">
@@ -186,7 +186,7 @@ footer a:hover{color:var(--amber)}
     <p>Hand-built galvanized steel light balls, made in Raleigh.</p>
     <div class="cta-row">
       <span class="price">$25<small>each + tax</small></span>
-      <a class="btn" href="#order">Purchase yours</a>
+      <a class="btn" href="#order" id="hero-cta">Join the list</a>
     </div>
   </div>
 </div>
@@ -238,6 +238,25 @@ footer a:hover{color:var(--amber)}
 <section id="order" class="order">
   <div class="wrap">
     <div id="order-form-wrap">
+      <div id="waitlist-wrap">
+        <p class="eyebrow">Sold out for 2026</p>
+        <h2>See you next season</h2>
+        <p class="intro">Thank you, Raleigh! We&rsquo;re done building for this Christmas. Leave your email and we&rsquo;ll let you know the day orders open next fall, before anyone else.</p>
+        <form id="waitlist-form" name="waitlist" method="POST" data-netlify="true" netlify-honeypot="company" novalidate style="max-width:520px">
+          <input type="hidden" name="form-name" value="waitlist">
+          <p class="hidden"><label>Leave this empty <input name="company"></label></p>
+          <div class="field"><label for="wl-name">Name</label><input type="text" id="wl-name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="wl-email">Email</label><input type="email" id="wl-email" name="email" autocomplete="email" required></div>
+          <button class="btn solid" type="submit" id="wl-submit">Notify me</button>
+          <p class="err" id="wl-err" role="alert"></p>
+        </form>
+        <div id="wl-done" class="done hidden" tabindex="-1">
+          <h2>You&rsquo;re on the list</h2>
+          <p>We&rsquo;ll email you when orders open next fall. Questions in the meantime? Call <a href="tel:+19842840159">984-284-0159</a> or email <a href="mailto:GravesWalkerLights@gmail.com">GravesWalkerLights@gmail.com</a>.</p>
+        </div>
+      </div>
+
+      <div id="order-open">
       <p class="eyebrow">Order</p>
       <h2>Purchase your lights</h2>
       <p class="intro">Tell us how many you want and how you&rsquo;d like to get them. Every order is ready for pickup or delivered within 10 days.</p>
@@ -333,6 +352,7 @@ footer a:hover{color:var(--amber)}
           </aside>
         </div>
       </form>
+      </div>
     </div>
 
     <div id="done" class="done hidden" tabindex="-1">
@@ -380,6 +400,26 @@ footer a:hover{color:var(--amber)}
 
 <script>
 (function(){
+  // Off-season switch. Set to true next fall to reopen orders (and SALES_OPEN in netlify/functions/checkout.mjs).
+  var SALES_OPEN=false;
+  (function(){
+    var g=function(id){return document.getElementById(id)};
+    g('waitlist-wrap').classList.toggle('hidden',SALES_OPEN);
+    g('order-open').classList.toggle('hidden',!SALES_OPEN);
+    if(SALES_OPEN){g('hero-cta').textContent='Purchase yours';g('nav-order').textContent='Order';}
+    var w=g('waitlist-form');
+    w.addEventListener('submit',function(e){
+      e.preventDefault();
+      var err=g('wl-err'), n=g('wl-name').value.trim(), m=g('wl-email').value.trim();
+      if(!n){err.textContent='Enter your name.';return;}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){err.textContent='Enter a valid email.';return;}
+      err.textContent=''; var b=g('wl-submit'); b.disabled=true; b.textContent='Sending\u2026';
+      fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(w)).toString()})
+        .then(function(r){if(!r.ok)throw 0; w.classList.add('hidden'); g('wl-done').classList.remove('hidden'); g('wl-done').focus();})
+        .catch(function(){b.disabled=false;b.textContent='Notify me';err.textContent='That didn\u2019t go through. Try again, or email us.';});
+    });
+    ['wl-name','wl-email'].forEach(function(id){g(id).addEventListener('input',function(){g('wl-err').textContent='';});});
+  })();
   var PRICE_C=2500, DEL_C=1399, WAKE_BP=725;
   // ZIPs with any part within a 25-minute drive of us. [city, sales tax rate in hundredths of a percent]
   var ZIPS={
