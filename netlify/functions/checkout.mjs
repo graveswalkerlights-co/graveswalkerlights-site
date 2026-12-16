@@ -2,6 +2,9 @@
 // Needs one environment variable in Netlify: STRIPE_SECRET_KEY (a restricted key with "Checkout Sessions: Write").
 // Prices and tax are worked out here, not in the browser, so the customer can't change what they pay.
 
+// Off-season switch: false turns card checkout off. Set to true next fall (and SALES_OPEN in index.html).
+const SALES_OPEN = false;
+
 const PRICE_C = 2500;   // $25.00 per ball
 const DELIVERY_C = 1399; // $13.99 per order
 const WAKE_BP = 725;    // 7.25%, in hundredths of a percent
@@ -22,6 +25,7 @@ const json = (body, status = 200) =>
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!SALES_OPEN) return json({ error: "sales_closed" }, 403);
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) return json({ error: "not_configured" }, 503);
 
